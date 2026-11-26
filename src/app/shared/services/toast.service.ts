@@ -47,6 +47,12 @@ export class ToastService {
     success(message: string): void { this.show(message, 'success'); }
     error(message: string): void { this.show(message, 'error'); }
 
+    /** Saca todos los mensajes, también los de error (por ejemplo, los de una sesión que ya terminó). */
+    clear(): void {
+        this._toasts$.value.forEach(toast => this.clearTimer(toast.id));
+        this._toasts$.next([]);
+    }
+
     dismiss(id: number): void {
         this.clearTimer(id);
         this._toasts$.next(this._toasts$.value.filter(t => t.id !== id));
