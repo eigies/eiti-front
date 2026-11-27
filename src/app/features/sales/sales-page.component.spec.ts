@@ -249,6 +249,70 @@ describe('SalesPageComponent (price override)', () => {
         expect(component.hasActiveOptionalSaleFilters).toBeTrue();
     });
 
+    it('counts the vehicle filter as an active optional filter', () => {
+        component.filterForm.patchValue({ vehiclePlate: 'AB123CD' });
+
+        expect(component.hasActiveOptionalSaleFilters).toBeTrue();
+    });
+
+    describe('vehicle filter', () => {
+        const sale = (id: string, vehiclePlate: string | null, transportStatus: number | null) => ({
+            id, code: id, branchId: 'branch-1', hasDelivery: vehiclePlate !== null, vehiclePlate, transportStatus,
+            idSaleStatus: 1, saleStatus: 'OnHold', totalAmount: 1000, createdAt: '2026-11-26T12:00:00Z',
+            isModified: false, isCuentaCorriente: false, payments: [], details: []
+        } as unknown as SaleResponse);
+
+        beforeEach(() => {
+            saleSpy.listSales.and.returnValue(of([
+                sale('V-1', 'AB123CD', 1),
+                sale('V-2', 'AB123CD', 3),
+                sale('V-3', 'ZZ999ZZ', 2),
+                sale('V-4', null, null),
+                // QUITAR deja la asignación cancelada y la patente sigue viniendo en la respuesta.
+                sale('V-5', 'AB123CD', 4)
+            ]));
+        });
+
+        it('keeps only the sales assigned to that vehicle, not the ones whose assignment was cancelled', () => {
+            component.filterForm.patchValue({ vehiclePlate: 'AB123CD' });
+
+            component.applySaleFilters();
+
+            expect(component.sales.map(item => item.id)).toEqual(['V-1', 'V-2']);
+        });
+
+        it('shows the cancelled assignments of that vehicle when the transport filter asks for them', () => {
+            component.filterForm.patchValue({ vehiclePlate: 'AB123CD', transportStatus: '4' });
+
+            component.applySaleFilters();
+
+            expect(component.sales.map(item => item.id)).toEqual(['V-5']);
+        });
+
+        it('offers every vehicle, active or not, sorted by plate', () => {
+            const vehicleSpy = TestBed.inject(VehicleService) as jasmine.SpyObj<VehicleService>;
+            vehicleSpy.listVehicles.and.returnValue(of([
+                { id: 'v2', plate: 'ZZ999ZZ', model: 'Hilux', isActive: false },
+                { id: 'v1', plate: 'AB123CD', model: 'Partner', isActive: true }
+            ] as any));
+
+            (component as any).loadVehicles();
+
+            expect(component.vehicleFilterOptions).toEqual([
+                { value: 'AB123CD', label: 'AB123CD · Partner' },
+                { value: 'ZZ999ZZ', label: 'ZZ999ZZ · Hilux' }
+            ]);
+        });
+
+        it('clears the vehicle filter with the rest', () => {
+            component.filterForm.patchValue({ vehiclePlate: 'AB123CD' });
+
+            component.clearSaleFilters();
+
+            expect(component.filterForm.get('vehiclePlate')?.value).toBe('');
+        });
+    });
+
     it('renders stable loading rows while sales are loading', () => {
         fixture.detectChanges();
         component.loadingSales = true;

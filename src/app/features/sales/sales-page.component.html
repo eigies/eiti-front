@@ -510,6 +510,9 @@
         <label reportMore class="ui-field"><span class="ui-field__label">Transporte</span>
           <app-searchable-select formControlName="transportStatus" [options]="transportStatusOptions" [allowClear]="true" clearLabel="Todos" clearValue="" placeholder="Todos" searchPlaceholder="Buscar estado..."></app-searchable-select>
         </label>
+        <label reportMore class="ui-field"><span class="ui-field__label">Vehículo</span>
+          <app-searchable-select formControlName="vehiclePlate" [options]="vehicleFilterOptions" [allowClear]="true" clearLabel="Todos" clearValue="" placeholder="Todos" searchPlaceholder="Buscar patente..."></app-searchable-select>
+        </label>
         <label reportMore class="ui-field"><span class="ui-field__label">Teléfono</span><input class="ui-input" type="search" formControlName="phone" placeholder="Buscar teléfono" /></label>
         <label reportMore class="ui-field"><span class="ui-field__label">Dirección</span><input class="ui-input" type="search" formControlName="deliveryAddress" placeholder="Buscar dirección" /></label>
       </app-report-filters>

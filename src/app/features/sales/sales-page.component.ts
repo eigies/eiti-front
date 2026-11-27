@@ -242,6 +242,8 @@ export class SalesPageComponent implements OnInit {
     ];
     /** Se arma una vez al cargar productos: como getter se recalcularia en cada ciclo de deteccion. */
     productFilterOptions: SearchableSelectOption[] = [];
+    /** Todos los vehiculos, activos o no: una venta vieja puede haber salido en uno que ya se dio de baja. */
+    vehicleFilterOptions: SearchableSelectOption[] = [];
     readonly transportStatusOptions: SearchableSelectOption[] = [
         { value: 'pending', label: 'Pendiente' },
         { value: '1', label: 'Asignado' },
@@ -315,7 +317,7 @@ export class SalesPageComponent implements OnInit {
             notes: ['']
         });
         const today = localDateString();
-        this.filterForm = this.fb.group({ dateFrom: [today], dateTo: [''], idSaleStatus: [''], sourceChannel: [''], transportStatus: [''], code: [''], phone: [''], deliveryAddress: [''], invoicingStatus: [''], productId: [''] });
+        this.filterForm = this.fb.group({ dateFrom: [today], dateTo: [''], idSaleStatus: [''], sourceChannel: [''], transportStatus: [''], vehiclePlate: [''], code: [''], phone: [''], deliveryAddress: [''], invoicingStatus: [''], productId: [''] });
     }
 
     ngOnInit(): void {
@@ -527,6 +529,9 @@ export class SalesPageComponent implements OnInit {
             raw.idSaleStatus,
             raw.sourceChannel,
             raw.transportStatus,
+            raw.vehiclePlate,
+            raw.invoicingStatus,
+            raw.productId,
             raw.phone,
             raw.deliveryAddress
         ].some(value => value !== null && value !== undefined && String(value).trim() !== '');
@@ -1037,6 +1042,15 @@ loadSales(): void {
             } else if (transportStatus !== '' && transportStatus !== null && transportStatus !== undefined) {
                 const ts = Number(transportStatus);
                 filtered = filtered.filter(sale => sale.transportStatus === ts);
+            }
+            // La patente identifica al vehiculo (es unica por empresa). Una asignacion cancelada (QUITAR)
+            // sigue trayendo la patente, pero esa venta ya no va en el vehiculo: solo se muestra si se
+            // pidieron justamente las canceladas en el filtro de transporte.
+            const vehiclePlate = this.filterForm.get('vehiclePlate')?.value;
+            if (vehiclePlate) {
+                filtered = filtered.filter(sale =>
+                    sale.vehiclePlate === vehiclePlate && (sale.transportStatus !== 4 || transportStatus === '4')
+                );
             }
             const codeQuery = (this.filterForm.get('code')?.value || '').trim().toLowerCase();
             if (codeQuery) {
@@ -1863,6 +1877,7 @@ private get saleChipDefs(): ReportChipDef[] {
         { key: 'invoicingStatus', label: 'Facturación', options: this.invoicingFilterOptions, empty: '' },
         { key: 'productId', label: 'Producto', options: this.productFilterOptions, empty: '' },
         { key: 'transportStatus', label: 'Transporte', options: this.transportStatusOptions, empty: '' },
+        { key: 'vehiclePlate', label: 'Vehículo', options: this.vehicleFilterOptions, empty: '' },
         { key: 'phone', label: 'Teléfono', empty: '' },
         { key: 'deliveryAddress', label: 'Dirección', empty: '' }
     ];
@@ -1885,7 +1900,7 @@ applySaleFilters(): void {
 
 clearSaleFilters(): void {
     const today = localDateString();
-    this.filterForm.reset({ dateFrom: today, dateTo: '', idSaleStatus: '', sourceChannel: '', transportStatus: '', code: '', phone: '', deliveryAddress: '', invoicingStatus: '', productId: '' });
+    this.filterForm.reset({ dateFrom: today, dateTo: '', idSaleStatus: '', sourceChannel: '', transportStatus: '', vehiclePlate: '', code: '', phone: '', deliveryAddress: '', invoicingStatus: '', productId: '' });
     this.currentSalesPage = 1;
     this.loadSales();
 }
@@ -1989,7 +2004,12 @@ handleDocumentClick(event: MouseEvent): void {
 
     private loadVehicles(): void {
     this.vehicleService.listVehicles().subscribe({
-        next: vehicles => this.vehicles = vehicles,
+        next: vehicles => {
+            this.vehicles = vehicles;
+            this.vehicleFilterOptions = [...vehicles]
+                .sort((left, right) => left.plate.localeCompare(right.plate))
+                .map(vehicle => ({ value: vehicle.plate, label: vehicle.model ? `${vehicle.plate} · ${vehicle.model}` : vehicle.plate }));
+        },
         error: err => this.toast.error(err?.error?.detail || err?.error?.message || 'No se pudieron cargar los vehiculos')
     });
 }
