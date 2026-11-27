@@ -135,6 +135,20 @@ body.nav-shell.nav-rail .app-content {
   }
 }
 
+/* Mensajes y Eitisito comparten la esquina de abajo a la derecha. El robot va por encima y tapaba
+   la ✕ del último mensaje, y como los de error no se van solos, quedaban fijos en pantalla.
+   Con el robot a la vista, los mensajes se corren a su izquierda (robot: 56 px a 1.5rem del
+   borde; en celular, 50 px a .7rem). Va acá porque cruza dos componentes. */
+body:has(.assistant-fab) .toast-stack {
+  right: calc(1.5rem + 56px + var(--space-3));
+}
+
+@media (max-width: 640px) {
+  body:has(.assistant-fab) .toast-stack {
+    right: calc(.7rem + 50px + var(--space-2));
+  }
+}
+
 /* ── Toggle row inline (global — used by banks, etc.) ── */
 .toggle-row-inline {
   position: relative;

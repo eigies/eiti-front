@@ -2,6 +2,8 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { OnboardingService } from './onboarding.service';
 import { AuthService } from './auth.service';
+import { ToastService } from '../../shared/services/toast.service';
+import { LoginRequest } from '../models/auth.models';
 
 describe('AuthService', () => {
   let http: HttpTestingController;
@@ -53,6 +55,23 @@ describe('AuthService', () => {
 
       expect(service.isDailyNoticePending('own-cheques')).toBeTrue();
     });
+  });
+
+  it('al iniciar sesión se van los mensajes de la sesión anterior (como "Tu sesión expiró")', () => {
+    const toast = TestBed.inject(ToastService);
+    const service = TestBed.inject(AuthService);
+    toast.error('Tu sesion expiro. Debes volver a iniciar sesion.');
+
+    const request: LoginRequest = { usernameOrEmail: 'agus', password: 'x' };
+    service.login(request).subscribe();
+    http.expectOne(request => request.url.endsWith('/auth/login')).flush({
+      userId: 'user-a', username: 'agus', email: 'a@b.c', token: 'token', refreshToken: 'r', permissions: []
+    });
+    http.match(() => true).forEach(request => request.flush({}));
+
+    let visible: unknown[] = [];
+    toast.toasts$.subscribe(toasts => visible = toasts);
+    expect(visible).toEqual([]);
   });
 
   it('restaura canViewAllBranches antes de completar el refresh del perfil', () => {

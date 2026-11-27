@@ -1,4 +1,4 @@
-<main class="ui-page products" [class.page--guided-lock]="facade.isOnboardingFocusLocked" *ngIf="facade as f">
+<main class="ui-page products" [class.page--guided-lock]="facade.isOnboardingFocusLocked" [class.products--wide]="facade.catalogFullWidth" *ngIf="facade as f">
   <app-onboarding-banner
     *ngIf="f.showProductOnboarding"
     [step]="4" [total]="5" [focused]="f.isOnboardingFocusLocked"

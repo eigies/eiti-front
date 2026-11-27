@@ -61,7 +61,7 @@
           <app-searchable-select *ngIf="editable(product.id); else readCategory" formControlName="category" [options]="categoryOptions" [allowClear]="true" clearLabel="Sin categoría" [clearValue]="null" placeholder="Sin categoría" searchPlaceholder="Buscar categoría..." [compact]="true" (click)="$event.stopPropagation()"></app-searchable-select>
           <ng-template #readCategory>{{ product.categoryName || 'Sin categoría' }}</ng-template>
         </td>
-        <td *ngIf="showHiddenColumns" class="pt__desc" [class.pt__cell--changed]="changed(product.id, 'description')" [class.pt__cell--invalid]="invalid(product.id, 'description')">
+        <td *ngIf="showHiddenColumns" class="pt__desc" [class.pt__desc--filled]="!!product.description" [class.pt__cell--changed]="changed(product.id, 'description')" [class.pt__cell--invalid]="invalid(product.id, 'description')">
           <textarea *ngIf="editable(product.id); else readDesc" class="ui-textarea pt__in pt__in--wide" rows="2" formControlName="description" aria-label="Descripción" (click)="$event.stopPropagation()"></textarea>
           <ng-template #readDesc>{{ product.description || '—' }}</ng-template>
         </td>
