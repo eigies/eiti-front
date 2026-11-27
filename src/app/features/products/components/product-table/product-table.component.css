@@ -6,7 +6,9 @@
 .pt__muted { color: var(--text-2); font-size: 14px; }
 .pt__brand { font-weight: 600; white-space: nowrap; }
 .pt__name { min-width: 200px; }
-.pt__desc { min-width: 220px; color: var(--text-2); font-size: 14px; }
+/* El ancho para leer se reserva solo si hay descripción: vacía ("—") ocupaba 220 px en todas las filas. */
+.pt__desc { color: var(--text-2); font-size: 14px; }
+.pt__desc--filled { min-width: 220px; }
 .pt__date { font-size: 14px; white-space: nowrap; }
 .pt__ovr { margin-left: 4px; color: var(--brand-text); font-weight: 700; }
 .pt__in { min-width: 110px; }
@@ -18,5 +20,6 @@
 .pt__cell--invalid .ui-input, .pt__cell--invalid .ui-textarea { border-color: var(--danger); }
 .pt__row--invalid td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
 .pt--bulk tr:hover td { background: inherit; }
-.pt th, .pt td { padding-left: 10px; padding-right: 10px; }
+/* 8 px y no 10: con las 16 columnas son 64 px, lo que faltaba para que el catálogo entre sin desplazarse a 1920. */
+.pt th, .pt td { padding-left: 8px; padding-right: 8px; }
 .pt .is-num { font-size: 14px; }
