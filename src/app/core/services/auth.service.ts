@@ -6,6 +6,7 @@ import { AuthResponse, ForgotPasswordRequest, LoginRequest, RegisterRequest, Res
 import { OnboardingService } from './onboarding.service';
 import { UserResponse } from '../models/user.models';
 import { PermissionCodes } from '../models/permission.models';
+import { ToastService } from '../../shared/services/toast.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -19,7 +20,8 @@ export class AuthService {
 
     constructor(
         private http: HttpClient,
-        private onboarding: OnboardingService
+        private onboarding: OnboardingService,
+        private toast: ToastService
     ) {
         if (this.getToken()) {
             this.refreshCurrentUserProfile();
@@ -109,6 +111,9 @@ export class AuthService {
 
     private persist(res: AuthResponse): void {
         this.onboarding.reset();
+        // Los mensajes de la sesión anterior ya no aplican: "Tu sesión expiró" quedaba a la vista
+        // después de volver a entrar, porque los de error no se van solos.
+        this.toast.clear();
         this.sessionExpiredHandled = false;
         localStorage.setItem(this.TOKEN_KEY, res.token);
         localStorage.setItem(this.REFRESH_TOKEN_KEY, res.refreshToken);
