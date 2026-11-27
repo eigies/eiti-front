@@ -1,3 +1,5 @@
+/* Con todas las columnas (16) la tabla no entra en los 1320 px de .ui-page: se usa todo el ancho. */
+.products--wide { max-width: none; }
 .products__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .products__tools { display: grid; gap: var(--space-4); padding: 0 var(--space-5) var(--space-4); }
 .products__alert { align-items: center; }

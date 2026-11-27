@@ -311,6 +311,11 @@ export class ProductsFacade implements OnDestroy {
     return !this.compactMode || this.bulkEditMode;
   }
 
+  /** Con todas las columnas la tabla no entra en el ancho normal de página: usa todo el ancho disponible. */
+  get catalogFullWidth(): boolean {
+    return this.showHiddenColumns && (this.catalogLayout === 'table' || this.bulkEditMode);
+  }
+
   isInvalid(form: FormGroup, field: string): boolean {
     const control = form.get(field);
     return !!(control && control.invalid && (control.dirty || control.touched));
